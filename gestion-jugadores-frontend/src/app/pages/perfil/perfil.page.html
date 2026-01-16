@@ -1,0 +1,265 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Mi Perfil</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="editProfile()">
+        <ion-icon name="create-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="profile-content">
+  
+  <!-- Profile Header -->
+  <div class="profile-header">
+    <div class="avatar-container">
+      <div class="avatar-circle">
+        <img *ngIf="currentUser?.avatar; else defaultAvatar" 
+             [src]="currentUser.avatar" 
+             [alt]="currentUser?.nombre"
+             class="avatar-image">
+        <ng-template #defaultAvatar>
+          <ion-icon name="person-outline" class="avatar-icon"></ion-icon>
+        </ng-template>
+      </div>
+      <ion-button 
+        fill="clear" 
+        class="change-avatar-btn"
+        (click)="changeAvatar()">
+        <ion-icon name="camera-outline"></ion-icon>
+      </ion-button>
+    </div>
+    
+    <div class="user-info">
+      <h1 class="user-name">{{ currentUser?.nombre || 'Usuario' }}</h1>
+      <p class="user-role">{{ getUserRoleDisplay() }}</p>
+      <p class="user-email">{{ currentUser?.email }}</p>
+    </div>
+  </div>
+
+  <!-- Profile Form (when editing) -->
+  <div class="profile-form-container" *ngIf="isEditing">
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
+      
+      <div class="form-section">
+        <h3 class="section-title">Información Personal</h3>
+        
+        <div class="form-group">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="person-outline" slot="start" class="form-icon"></ion-icon>
+            <ion-label position="stacked">Nombre Completo</ion-label>
+            <ion-input 
+              formControlName="nombre"
+              placeholder="Tu nombre completo"
+              [class.error]="isFieldInvalid('nombre')">
+            </ion-input>
+          </ion-item>
+          <div class="error-message" *ngIf="isFieldInvalid('nombre')">
+            {{ getFieldError('nombre') }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="mail-outline" slot="start" class="form-icon"></ion-icon>
+            <ion-label position="stacked">Email</ion-label>
+            <ion-input 
+              formControlName="email"
+              type="email"
+              placeholder="tu@email.com"
+              [class.error]="isFieldInvalid('email')">
+            </ion-input>
+          </ion-item>
+          <div class="error-message" *ngIf="isFieldInvalid('email')">
+            {{ getFieldError('email') }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="call-outline" slot="start" class="form-icon"></ion-icon>
+            <ion-label position="stacked">Teléfono</ion-label>
+            <ion-input 
+              formControlName="telefono"
+              type="tel"
+              placeholder="+34 123 456 789">
+            </ion-input>
+          </ion-item>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <ion-button 
+          fill="outline" 
+          color="medium"
+          (click)="cancelEdit()"
+          class="cancel-btn">
+          Cancelar
+        </ion-button>
+        
+        <ion-button 
+          type="submit"
+          [disabled]="profileForm.invalid || isSaving"
+          class="save-btn">
+          <ion-spinner name="crescent" *ngIf="isSaving"></ion-spinner>
+          <span *ngIf="!isSaving">Guardar</span>
+        </ion-button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Profile Info (read-only) -->
+  <div class="profile-info-container" *ngIf="!isEditing">
+    
+    <!-- Statistics Cards -->
+    <div class="stats-section">
+      <h3 class="section-title">Estadísticas</h3>
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <ion-icon name="people-outline" class="stat-icon"></ion-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ userStats.equiposGestionados }}</span>
+            <span class="stat-label">Equipos</span>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <ion-icon name="person-outline" class="stat-icon"></ion-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ userStats.jugadoresTotal }}</span>
+            <span class="stat-label">Jugadores</span>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <ion-icon name="football-outline" class="stat-icon"></ion-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ userStats.partidosOrganizados }}</span>
+            <span class="stat-label">Partidos</span>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <ion-icon name="time-outline" class="stat-icon"></ion-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ getDaysActive() }}</span>
+            <span class="stat-label">Días activo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="activity-section">
+      <h3 class="section-title">Actividad Reciente</h3>
+      
+      <div class="activity-list">
+        <div class="activity-item" *ngFor="let activity of recentActivity">
+          <ion-icon [name]="activity.icon" class="activity-icon"></ion-icon>
+          <div class="activity-details">
+            <p class="activity-text">{{ activity.description }}</p>
+            <span class="activity-time">{{ activity.timestamp | date:'medium' }}</span>
+          </div>
+        </div>
+        
+        <div class="no-activity" *ngIf="recentActivity.length === 0">
+          <ion-icon name="time-outline"></ion-icon>
+          <p>No hay actividad reciente</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Section -->
+  <div class="settings-section">
+    <h3 class="section-title">Configuración</h3>
+    
+    <div class="settings-list">
+      
+      <!-- Change Password -->
+      <ion-item button (click)="changePassword()" lines="none" class="setting-item">
+        <ion-icon name="lock-closed-outline" slot="start" class="setting-icon"></ion-icon>
+        <ion-label>
+          <h3>Cambiar Contraseña</h3>
+          <p>Actualiza tu contraseña de acceso</p>
+        </ion-label>
+        <ion-icon name="chevron-forward-outline" slot="end" class="chevron-icon"></ion-icon>
+      </ion-item>
+
+      <!-- Notifications -->
+      <ion-item lines="none" class="setting-item">
+        <ion-icon name="notifications-outline" slot="start" class="setting-icon"></ion-icon>
+        <ion-label>
+          <h3>Notificaciones</h3>
+          <p>Gestiona tus notificaciones</p>
+        </ion-label>
+        <ion-toggle 
+          [(ngModel)]="notificationsEnabled"
+          (ionChange)="toggleNotifications($event)"
+          slot="end">
+        </ion-toggle>
+      </ion-item>
+
+      <!-- Dark Mode -->
+      <ion-item lines="none" class="setting-item">
+        <ion-icon name="moon-outline" slot="start" class="setting-icon"></ion-icon>
+        <ion-label>
+          <h3>Modo Oscuro</h3>
+          <p>Cambia el tema de la aplicación</p>
+        </ion-label>
+        <ion-toggle 
+          [(ngModel)]="darkModeEnabled"
+          (ionChange)="toggleDarkMode($event)"
+          slot="end">
+        </ion-toggle>
+      </ion-item>
+
+      <!-- Language -->
+      <ion-item button (click)="changeLanguage()" lines="none" class="setting-item">
+        <ion-icon name="language-outline" slot="start" class="setting-icon"></ion-icon>
+        <ion-label>
+          <h3>Idioma</h3>
+          <p>Español</p>
+        </ion-label>
+        <ion-icon name="chevron-forward-outline" slot="end" class="chevron-icon"></ion-icon>
+      </ion-item>
+
+      <!-- Export Data -->
+      <ion-item button (click)="exportData()" lines="none" class="setting-item">
+        <ion-icon name="download-outline" slot="start" class="setting-icon"></ion-icon>
+        <ion-label>
+          <h3>Exportar Datos</h3>
+          <p>Descarga tus datos en PDF</p>
+        </ion-label>
+        <ion-icon name="chevron-forward-outline" slot="end" class="chevron-icon"></ion-icon>
+      </ion-item>
+
+      <!-- About -->
+      <ion-item button (click)="showAbout()" lines="none" class="setting-item">
+        <ion-icon name="information-circle-outline" slot="start" class="setting-icon"></ion-icon>
+        <ion-label>
+          <h3>Acerca de</h3>
+          <p>Versión 1.0.0 - Información de la app</p>
+        </ion-label>
+        <ion-icon name="chevron-forward-outline" slot="end" class="chevron-icon"></ion-icon>
+      </ion-item>
+
+    </div>
+  </div>
+
+  <!-- Logout Button -->
+  <div class="logout-section">
+    <ion-button 
+      expand="block" 
+      fill="outline" 
+      color="danger"
+      (click)="logout()"
+      class="logout-btn">
+      <ion-icon name="log-out-outline" slot="start"></ion-icon>
+      Cerrar Sesión
+    </ion-button>
+  </div>
+
+</ion-content>

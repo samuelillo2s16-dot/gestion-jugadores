@@ -1,0 +1,263 @@
+<ion-content class="login-content">
+  <div class="login-container">
+    
+    <!-- Header Section -->
+    <div class="login-header">
+      <div class="logo-container">
+        <ion-icon name="football-outline" class="logo-icon"></ion-icon>
+      </div>
+      <ion-title class="app-title">Fútbol Base</ion-title>
+      <p class="app-subtitle">Gestión de jugadores y equipos</p>
+    </div>
+
+    <!-- Login Form -->
+    <div class="login-form-container" *ngIf="!showRegister">
+      <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="login-form">
+        
+        <div class="form-group">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="mail-outline" slot="start" class="form-icon"></ion-icon>
+            <ion-label position="stacked">Email</ion-label>
+            <ion-input 
+              type="email" 
+              formControlName="email"
+              placeholder="tu@email.com"
+              [class.error]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+            </ion-input>
+          </ion-item>
+          <div class="error-message" *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+            <span *ngIf="loginForm.get('email')?.errors?.['required']">El email es obligatorio</span>
+            <span *ngIf="loginForm.get('email')?.errors?.['email']">Formato de email inválido</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="lock-closed-outline" slot="start" class="form-icon"></ion-icon>
+            <ion-label position="stacked">Contraseña</ion-label>
+            <ion-input 
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="••••••••"
+              [class.error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+            </ion-input>
+            <ion-button 
+              fill="clear" 
+              slot="end" 
+              (click)="togglePasswordVisibility()"
+              class="password-toggle">
+              <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </ion-button>
+          </ion-item>
+          <div class="error-message" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+            <span *ngIf="loginForm.get('password')?.errors?.['required']">La contraseña es obligatoria</span>
+            <span *ngIf="loginForm.get('password')?.errors?.['minlength']">Mínimo 6 caracteres</span>
+          </div>
+        </div>
+
+        <!-- Remember me & Forgot password -->
+        <div class="form-options">
+          <ion-item lines="none" class="checkbox-item">
+            <ion-checkbox formControlName="rememberMe" slot="start"></ion-checkbox>
+            <ion-label class="checkbox-label">Recordarme</ion-label>
+          </ion-item>
+          
+          <ion-button 
+            fill="clear" 
+            size="small" 
+            (click)="showForgotPassword()"
+            class="forgot-password-btn">
+            ¿Olvidaste tu contraseña?
+          </ion-button>
+        </div>
+
+        <!-- Login Button -->
+        <ion-button 
+          expand="block" 
+          type="submit"
+          [disabled]="loginForm.invalid || isLoading"
+          class="login-btn">
+          <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+          <span *ngIf="!isLoading">Iniciar Sesión</span>
+        </ion-button>
+
+      </form>
+
+      <!-- Register Link -->
+      <div class="register-link">
+        <p>¿No tienes cuenta?</p>
+        <ion-button 
+          fill="clear" 
+          (click)="toggleRegister()"
+          class="register-btn">
+          Regístrate aquí
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <div class="register-form-container" *ngIf="showRegister">
+      <form [formGroup]="registerForm" (ngSubmit)="onRegister()" class="register-form">
+        
+        <h2 class="form-title">Crear Cuenta</h2>
+        
+        <div class="form-group">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="person-outline" slot="start" class="form-icon"></ion-icon>
+            <ion-label position="stacked">Nombre Completo</ion-label>
+            <ion-input 
+              type="text" 
+              formControlName="nombre"
+              placeholder="Tu nombre completo"
+              [class.error]="registerForm.get('nombre')?.invalid && registerForm.get('nombre')?.touched">
+            </ion-input>
+          </ion-item>
+          <div class="error-message" *ngIf="registerForm.get('nombre')?.invalid && registerForm.get('nombre')?.touched">
+            <span *ngIf="registerForm.get('nombre')?.errors?.['required']">El nombre es obligatorio</span>
+            <span *ngIf="registerForm.get('nombre')?.errors?.['minlength']">Mínimo 3 caracteres</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="mail-outline" slot="start" class="form-icon"></ion-icon>
+            <ion-label position="stacked">Email</ion-label>
+            <ion-input 
+              type="email" 
+              formControlName="email"
+              placeholder="tu@email.com"
+              [class.error]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
+            </ion-input>
+          </ion-item>
+          <div class="error-message" *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
+            <span *ngIf="registerForm.get('email')?.errors?.['required']">El email es obligatorio</span>
+            <span *ngIf="registerForm.get('email')?.errors?.['email']">Formato de email inválido</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="call-outline" slot="start" class="form-icon"></ion-icon>
+            <ion-label position="stacked">Teléfono (Opcional)</ion-label>
+            <ion-input 
+              type="tel" 
+              formControlName="telefono"
+              placeholder="+34 123 456 789">
+            </ion-input>
+          </ion-item>
+        </div>
+
+        <div class="form-group">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="shield-outline" slot="start" class="form-icon"></ion-icon>
+            <ion-label position="stacked">Rol</ion-label>
+            <ion-select 
+              formControlName="rol" 
+              placeholder="Selecciona tu rol"
+              interface="popover">
+              <ion-select-option value="ENTRENADOR">Entrenador</ion-select-option>
+              <ion-select-option value="ASISTENTE">Asistente</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <div class="error-message" *ngIf="registerForm.get('rol')?.invalid && registerForm.get('rol')?.touched">
+            <span *ngIf="registerForm.get('rol')?.errors?.['required']">Debes seleccionar un rol</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="lock-closed-outline" slot="start" class="form-icon"></ion-icon>
+            <ion-label position="stacked">Contraseña</ion-label>
+            <ion-input 
+              [type]="showRegisterPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="••••••••"
+              [class.error]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+            </ion-input>
+            <ion-button 
+              fill="clear" 
+              slot="end" 
+              (click)="toggleRegisterPasswordVisibility()"
+              class="password-toggle">
+              <ion-icon [name]="showRegisterPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </ion-button>
+          </ion-item>
+          <div class="error-message" *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+            <span *ngIf="registerForm.get('password')?.errors?.['required']">La contraseña es obligatoria</span>
+            <span *ngIf="registerForm.get('password')?.errors?.['minlength']">Mínimo 8 caracteres</span>
+            <span *ngIf="registerForm.get('password')?.errors?.['pattern']">Debe contener mayúscula, minúscula y número</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <ion-item lines="none" class="form-item">
+            <ion-icon name="lock-closed-outline" slot="start" class="form-icon"></ion-icon>
+            <ion-label position="stacked">Confirmar Contraseña</ion-label>
+            <ion-input 
+              [type]="showConfirmPassword ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              placeholder="••••••••"
+              [class.error]="registerForm.get('confirmPassword')?.invalid && registerForm.get('confirmPassword')?.touched">
+            </ion-input>
+            <ion-button 
+              fill="clear" 
+              slot="end" 
+              (click)="toggleConfirmPasswordVisibility()"
+              class="password-toggle">
+              <ion-icon [name]="showConfirmPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </ion-button>
+          </ion-item>
+          <div class="error-message" *ngIf="registerForm.get('confirmPassword')?.invalid && registerForm.get('confirmPassword')?.touched">
+            <span *ngIf="registerForm.get('confirmPassword')?.errors?.['required']">Confirma tu contraseña</span>
+          </div>
+          <div class="error-message" *ngIf="registerForm.errors?.['passwordMismatch'] && registerForm.get('confirmPassword')?.touched">
+            Las contraseñas no coinciden
+          </div>
+        </div>
+
+        <!-- Terms and conditions -->
+        <div class="form-group">
+          <ion-item lines="none" class="checkbox-item">
+            <ion-checkbox formControlName="acceptTerms" slot="start"></ion-checkbox>
+            <ion-label class="checkbox-label">
+              Acepto los 
+              <ion-button fill="clear" size="small" class="terms-link">términos y condiciones</ion-button>
+            </ion-label>
+          </ion-item>
+          <div class="error-message" *ngIf="registerForm.get('acceptTerms')?.invalid && registerForm.get('acceptTerms')?.touched">
+            <span *ngIf="registerForm.get('acceptTerms')?.errors?.['required']">Debes aceptar los términos</span>
+          </div>
+        </div>
+
+        <!-- Register Button -->
+        <ion-button 
+          expand="block" 
+          type="submit"
+          [disabled]="registerForm.invalid || isLoading"
+          class="register-submit-btn">
+          <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+          <span *ngIf="!isLoading">Registrarse</span>
+        </ion-button>
+
+      </form>
+
+      <!-- Login Link -->
+      <div class="login-link">
+        <p>¿Ya tienes cuenta?</p>
+        <ion-button 
+          fill="clear" 
+          (click)="toggleRegister()"
+          class="back-login-btn">
+          Iniciar Sesión
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="login-footer">
+      <p>&copy; 2024 Fútbol Base App</p>
+      <p>Gestión profesional de equipos juveniles</p>
+    </div>
+
+  </div>
+</ion-content>
